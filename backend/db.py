@@ -206,6 +206,10 @@ CREATE TABLE IF NOT EXISTS row_locks(
   acquired_at TEXT NOT NULL,
   ttl_seconds INTEGER NOT NULL DEFAULT 300
 );
+
+-- BUGFIX-06：同一时段正式跑次至多一行，杜绝争用败方顺带落册。
+CREATE UNIQUE INDEX IF NOT EXISTS ux_clearing_runs_formal_once
+  ON clearing_runs(period_id) WHERE run_mode='formal';
 """
 
 

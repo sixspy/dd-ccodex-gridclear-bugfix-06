@@ -141,10 +141,10 @@ def period_dashboard(period_id: int, authorization: AuthHeader):
         lock = conn.execute(
             "SELECT locked FROM congestion_locks WHERE period_id=?", (period_id,)
         ).fetchone()
-        # BUGFIX-06 埋雷：正式累计未剔 voided
+        # 正式累计只认 formal，作废/争用影子不进正式栏。
         formal_sum = conn.execute(
             """SELECT COALESCE(SUM(energy_mwh),0) s FROM settlement_entries
-               WHERE period_id=? AND entry_kind IN ('formal','voided')""",
+               WHERE period_id=? AND entry_kind='formal'""",
             (period_id,),
         ).fetchone()["s"]
     return {

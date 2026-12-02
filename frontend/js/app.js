@@ -101,6 +101,8 @@ createApp({
     const units = ref([]);
     const participantRows = ref([]);
     const auditRows = ref([]);
+    const contentionRows = ref([]);
+    const lockRows = ref([]);
     const stubErr = ref("");
     const bidForm = ref({
       unit_code: "U-GAS-04",
@@ -164,6 +166,24 @@ createApp({
     const draftCount = computed(
       () => filteredLedger.value.filter((r) => r.entry_kind === "draft").length
     );
+    const voidedRows = computed(() =>
+      filteredLedger.value.filter((r) => r.entry_kind === "voided")
+    );
+    const formalRunRows = computed(() =>
+      clearingRuns.value.filter((r) => r.run_mode === "formal")
+    );
+    const selectedRunKey = computed(() => "run:" + selectedPeriod.value);
+    const selectedLock = computed(() =>
+      lockRows.value.find((l) => l.lock_key === selectedRunKey.value)
+    );
+    const selectedContention = computed(() =>
+      contentionRows.value.filter((c) => c.target === selectedRunKey.value)
+    );
+    const locksByKey = computed(() => {
+      const map = {};
+      for (const l of lockRows.value) map[l.lock_key] = l.holder;
+      return map;
+    });
     const totalEnergy = computed(() =>
       filteredLedger.value
         .filter((r) => r.entry_kind === "formal")
@@ -224,6 +244,8 @@ createApp({
         loadParticipants(),
         loadAudits(),
         loadRuns(),
+        loadContention(),
+        loadLocks(),
       ]);
     }
 
@@ -258,6 +280,12 @@ createApp({
     }
     async function loadAudits() {
       auditRows.value = (await api.audits()).items;
+    }
+    async function loadContention() {
+      contentionRows.value = (await api.contention()).items;
+    }
+    async function loadLocks() {
+      lockRows.value = (await api.locks()).items;
     }
 
     async function doCloseGate() {
@@ -391,6 +419,13 @@ createApp({
       boardKpis,
       meritPolyline,
       clearingRuns,
+      formalRunRows,
+      selectedRunKey,
+      selectedLock,
+      selectedContention,
+      locksByKey,
+      contentionRows,
+      lockRows,
       bids,
       bidGroups,
       bidForm,
@@ -398,6 +433,7 @@ createApp({
       filteredLedger,
       formalCount,
       draftCount,
+      voidedRows,
       totalEnergy,
       congestionRows,
       imbalanceRows,
@@ -406,6 +442,8 @@ createApp({
       units,
       participantRows,
       auditRows,
+      contentionRows,
+      lockRows,
       stubErr,
       canDispatch,
       canTrade,

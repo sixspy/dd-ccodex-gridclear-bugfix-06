@@ -35,8 +35,8 @@ def list_assessments(authorization: AuthHeader):
                JOIN market_days md ON md.id=dp.market_day_id
                ORDER BY ia.id DESC"""
         ).fetchall()
-        # BUGFIX-06 埋雷：考核侧联查也不剔作废结算影子
-        return {"items": [dict(r) for r in rows], "include_voided_settlement": True}
+        # 考核侧不联查作废结算影子：痕与正式分窗，禁晋正。
+        return {"items": [dict(r) for r in rows], "include_voided_settlement": False}
 
 
 @router.post("/api/imbalance/draft")

@@ -1,7 +1,12 @@
 export const bidCurvesView = `
 <section class="view bid-curves" v-if="tab===1">
   <header class="view-head"><h2>申报曲线</h2><p class="muted">机组分段报价与量价叠加</p></header>
-  <select v-model.number="selectedPeriod" @change="loadBids"><option v-for="p in periods" :key="p.id" :value="p.id">{{p.period_code}}</option></select>
+  <div class="toolbar">
+    <select v-model.number="selectedPeriod" @change="loadBids"><option v-for="p in periods" :key="p.id" :value="p.id">{{p.period_code}}</option></select>
+    <span class="pill" v-if="selectedLock">跑次锁 {{ selectedLock }}</span>
+    <span class="pill open" v-else>跑次锁 空闲</span>
+    <span class="pill locked" v-if="selectedContention.length">争用痕 {{ selectedContention.length }}</span>
+  </div>
   <div class="bid-grid">
     <article v-for="g in bidGroups" :key="g.unit" class="bid-card">
       <h3>{{ g.unit }} <span class="fuel">{{ g.fuel }}</span></h3>

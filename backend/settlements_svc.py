@@ -44,14 +44,8 @@ def ledger(authorization: AuthHeader):
                JOIN market_days md ON md.id=dp.market_day_id
                ORDER BY se.id DESC LIMIT 200"""
         ).fetchall()
-        # BUGFIX-06 埋雷：对账累计把 voided 当 formal
-        items = []
-        for r in rows:
-            d = dict(r)
-            if d.get("entry_kind") == "voided":
-                d["entry_kind"] = "formal"
-                d["voided_leaked"] = True
-            items.append(d)
+        # 作废/争用痕与正式栏分窗：原样保留 entry_kind，不得照抄成 formal。
+        items = [dict(r) for r in rows]
     return {"items": items}
 
 

@@ -12,6 +12,9 @@ _CLEARING_ACTIONS = frozenset(
     {"关申报闸", "跑出清", "封存出清快照", "正式结算入账", "草案升正", "阻塞锁定", "正式偏差考核"}
 )
 
+# 争用痕单列：只供审计页对照，绝不并入跑次正式栏。
+_CONTENTION_ACTION = "争用失败"
+
 
 def _rows_to_items(rows) -> list[dict]:
     out = []
@@ -68,6 +71,19 @@ def change_history(authorization: AuthHeader, table: str | None = None, limit: i
                 (limit,),
             ).fetchall()
     return {"items": _rows_to_items(rows), "table": table}
+
+
+@router.get("/api/audit/contention")
+def contention_traces(authorization: AuthHeader, limit: int = Query(80, ge=1, le=300)):
+    """争用痕窗口：与跑次正式栏分窗，供锁页与审计页对照。"""
+    require_user(authorization)
+    with connect() as conn:
+        rows = conn.execute(
+            """SELECT * FROM audit_logs WHERE action=?
+               ORDER BY id DESC LIMIT ?""",
+            (_CONTENTION_ACTION, limit),
+        ).fetchall()
+    return {"items": _rows_to_items(rows), "window": "contention"}
 
 
 @router.get("/api/audit/clearing_summary")

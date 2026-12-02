@@ -594,3 +594,52 @@ select {
 .compact th {
   padding: 0.4rem 0.5rem;
 }
+/* BUGFIX-06：跑次正式栏与争用痕分窗 */
+.two-window {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+@media (max-width: 860px) {
+  .two-window {
+    grid-template-columns: 1fr;
+  }
+}
+
+.win {
+  padding: 0.9rem 1rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.win h3 {
+  margin: 0 0 0.6rem;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+
+.win.contention-win,
+.win.voided-win {
+  border-left: 3px solid var(--warn);
+}
+
+.win.formal-run-win {
+  border-left: 3px solid var(--accent);
+}
+
+.data-table tr.voided {
+  opacity: 0.75;
+}
+
+.pill.open {
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+.muted {
+  color: var(--text-muted);
+}
